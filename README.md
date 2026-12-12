@@ -24,3 +24,12 @@ Many things about writing in System Verilog have been optimized in this configur
 In order to get the System Verilog templates to work in `verilog-mode` and `verilog-ts-mode`, a couple of things had to be changed. These changes may be able to worked into the official verilog-ts-mode repository someday, but for now I'll describe them here.
 
 Indentation inside templates will not work in `verilog-ts-mode` by default. In order to get it working, the indentation function of `verilog-mode` needs to be set to 
+
+
+# Cmake
+
+I'm using `necocmakelsp` instead of `cmake-language-server`. The reason being is that pygls did a backwards compatibility breaking update, so it the server crashes immediately, and as of this writing, the PR that would fix it hasn't been accepted yet. Going with the Rust based `neocmakelsp` instead.
+
+```
+cargo install neocmakelsp
+```

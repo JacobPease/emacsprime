@@ -17,6 +17,13 @@
   "Face for mode line padding in deus-ex theme."
   :group 'deus-ex-theme)
 
+;; CSS has no built-in face for pseudo-classes/elements (:hover, ::before),
+;; so define one here. init.el adds the tree-sitter rule that applies it.
+(defface deus-ex-css-pseudo
+  '((t :inherit font-lock-string-face))
+  "Face for CSS pseudo-classes and pseudo-elements in deus-ex theme."
+  :group 'deus-ex-theme)
+
 ;; -------------------------------------------------------------------------- ;;
 ;;
 ;; Theme code
@@ -112,6 +119,15 @@
    `(font-lock-negation-char-face ((,class (::weight bold))))
    `(font-lock-regexp-grouping-backslash ((,class (:foreground ,cyan :weight bold))))
    `(font-lock-regexp-grouping-construct ((,class (:foreground ,cyan :weight bold))))
+
+   ;; Tree-sitter era faces (Emacs 29+). Without these, most *-ts-modes
+   ;; fall back to the default foreground and look colorless.
+   `(font-lock-property-name-face ((,class (:foreground ,magenta-bold))))
+   `(font-lock-property-use-face ((,class (:inherit font-lock-property-name-face))))
+   `(font-lock-number-face ((,class (:foreground ,cyan-bold))))
+   `(font-lock-operator-face ((,class (:foreground ,yellow-5))))
+   `(font-lock-bracket-face ((,class (:foreground ,yellow-3))))
+   `(font-lock-escape-face ((,class (:foreground ,red-bold))))
 
    ;; mode-line/header-line
    `(mode-line ((,class (:background ,yellow-0 :foreground ,yellow-bold :weight bold :box (:line-width ,mode-line-padding :color ,yellow-0)))))
@@ -272,6 +288,11 @@
    `(neo-vc-edited-face ((,class (:foreground ,red))))
    `(neo-file-link-face ((,class (:foreground ,fg))))
 
+   ;; css (css-mode, css-ts-mode, and <style> blocks in svelte-ts-mode)
+   `(css-selector ((,class (:foreground ,yellow))))
+   `(css-property ((,class (:foreground ,fg-bold :weight bold))))
+   `(deus-ex-css-pseudo ((,class (:foreground ,green))))
+
    ;; makefile
    `(makefile-targets ((,class (:foreground ,yellow :weight bold))))
    
@@ -282,6 +303,9 @@
 	;; riscv
 	`(riscv-labels ((,class (:foreground ,yellow :weight bold))))
 	`(riscv-instructions ((,class (:foreground ,fg-bold :weight normal))))
+
+	;; sh
+	`(sh-heredoc ((,class (:foreground ,green-bold))))
    ))
 
 ;; Set fringe width and mode line padding

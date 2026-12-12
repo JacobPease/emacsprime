@@ -13,6 +13,11 @@
 (package-initialize)
 
 ;; -------------------------------------------------------------------
+;; Odd requirement after upgrading Emacs through homebrew
+;; -------------------------------------------------------------------
+(require 'cl-lib)
+
+;; -------------------------------------------------------------------
 ;; GUI Customization
 ;; -------------------------------------------------------------------
 
@@ -34,6 +39,7 @@
 
 ;; Tab width
 (setq-default tab-width 3)
+(setq-default indent-tabs-mode nil)
 
 ;; Enable truncation of lines instead of word wrapping for programming modes
 (add-hook 'prog-mode-hook (lambda () (setq truncate-lines t)))
@@ -99,6 +105,27 @@
       (insert (make-string (- fill-column current-column) char)))))
 
 (global-set-key (kbd "C-c f") 'fill-with-char-to-column)
+
+;; -------------------------------------------------------------------
+;; Backup files
+;; -------------------------------------------------------------------
+
+(let ((backup-dir (expand-file-name "backups/" user-emacs-directory))
+      (auto-save-dir (expand-file-name "auto-saves/" user-emacs-directory)))
+  (make-directory backup-dir t)
+  (make-directory auto-save-dir t)
+  (setq backup-directory-alist `(("." . ,backup-dir))
+        auto-save-file-name-transforms `((".*" ,auto-save-dir t))
+        backup-by-copying t
+        version-control t
+        delete-old-versions t
+        kept-new-versions 5))
+
+;; -----------------------------------------------------------------------------
+;; Backup files
+;; -----------------------------------------------------------------------------
+
+(setq create-lockfiles nil)
 
 ;; -------------------------------------------------------------------
 ;; ido
@@ -197,7 +224,13 @@ Exempt major modes are defined in `display-line-numbers-exempt-modes'."
                 '((c "https://github.com/tree-sitter/tree-sitter-c")
                   (cpp "https://github.com/tree-sitter/tree-sitter-cpp")
                   (verilog "https://github.com/tree-sitter/tree-sitter-verilog")
-                  (systemverilog "https://github.com/gmlarumbe/tree-sitter-systemverilog"))))
+                  (systemverilog "https://github.com/gmlarumbe/tree-sitter-systemverilog")
+						(jsdoc "https://github.com/tree-sitter/tree-sitter-jsdoc" "master" "src")
+						(javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
+						(svelte "https://github.com/Himujjal/tree-sitter-svelte" "master" "src")
+						(typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
+						(tsx "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
+						(css "https://github.com/tree-sitter/tree-sitter-css"))))
   ;; Install all grammars
   (mapc (lambda (lang)
           (unless (treesit-language-available-p (car lang))
@@ -211,6 +244,35 @@ Exempt major modes are defined in `display-line-numbers-exempt-modes'."
   :ensure t
   :config
   (global-treesit-auto-mode))
+
+;; -------------------------------------------------------------------
+;; svelte-ts-mode
+;; -------------------------------------------------------------------
+
+(use-package svelte-ts-mode
+  :straight (:type git :host github :repo "leafOfTree/svelte-ts-mode"
+             :branch "emacs-master")
+  :after eglot
+  :config
+  (add-to-list 'eglot-server-programs
+               '(svelte-ts-mode . ("svelteserver" "--stdio"))))
+
+;; Turn on every highlighting feature tree-sitter modes offer
+;; (CSS values, functions like var()/calc(), brackets, operators).
+(setq treesit-font-lock-level 4)
+
+;; ;; svelte-ts-mode colors HTML tag names with the function-name face,
+;; ;; which your theme keeps plain. Make tags blue in Svelte buffers only,
+;; ;; matching CSS tag selectors.
+;; (add-hook 'svelte-ts-mode-hook
+;;           (lambda ()
+;;             (face-remap-add-relative 'font-lock-function-name-face
+;;                                      :foreground "#01b0dd")))
+
+(add-hook 'svelte-ts-mode-hook
+          (lambda ()
+            (face-remap-add-relative 'font-lock-function-name-face
+                                     :foreground "#e7e7e7" :weight 'bold)))
 
 ;; -------------------------------------------------------------------
 ;; verilog-ts-mode
@@ -262,6 +324,16 @@ Exempt major modes are defined in `display-line-numbers-exempt-modes'."
   (c-ts-mode-indent-offset 2 "Use 2 spaces for indenting C and C++ code"))
 
 ;; -------------------------------------------------------------------
+;; lldb on mac
+;; -------------------------------------------------------------------
+
+(use-package realgud
+  :ensure t)
+
+(use-package realgud-lldb
+  :ensure t)
+
+;; -------------------------------------------------------------------
 ;; markdown
 ;; -------------------------------------------------------------------
 
@@ -302,8 +374,30 @@ Exempt major modes are defined in `display-line-numbers-exempt-modes'."
   (python-mode . eglot-ensure)
   (c-ts-mode . eglot-ensure)
   (c++-ts-mode . eglot-ensure)
-  (js-ts-mode . eglot-ensure))
-  ;;(verilog-ts-mode . eglot-ensure))
+  (js-ts-mode . eglot-ensure)
+  (cmake-mode . eglot-ensure)
+  (svelte-ts-mode . eglot-ensure)
+  (typescript-ts-mode . eglot-ensure))
+;;(verilog-ts-mode . eglot-ensure))
+
+;; -------------------------------------------------------------------
+;; Cmake Mode
+;; -------------------------------------------------------------------
+(use-package cmake-mode
+  :ensure t
+  :mode ("CMakeLists\\.txt\\'" "\\.cmake\\'") 
+  ;; Optional extras you might like:
+  :hook (cmake-mode . (lambda () (electric-indent-local-mode -1)))  ; sometimes helps with indentation quirks
+  )
+
+(use-package cmake-font-lock
+  :ensure t
+  :after cmake-mode
+  :hook (cmake-mode . cmake-font-lock-activate))
+
+(add-to-list 'eglot-server-programs
+             '((cmake-mode) . ("neocmakelsp" "stdio")))
+
 
 ;; -------------------------------------------------------------------
 ;; flymake
